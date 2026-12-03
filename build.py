@@ -2,9 +2,12 @@ import base64, io, random, textwrap
 from PIL import Image, ImageDraw
 from xml.sax.saxutils import escape as esc
 
-SRC = '/mnt/user-data/uploads/1796207996390_image.png'
+SRC = 'reference.png'  # put your reference image next to build.py
 im = Image.open(SRC).convert('RGB')
 OUT = 'assets/'
+PARTS = 'src/parts/'
+FINAL = {'profile.svg','t-stats.svg','t-activity.svg','connect.svg','stats.svg'}
+os_ = __import__('os'); os_.makedirs(OUT, exist_ok=True); os_.makedirs(PARTS, exist_ok=True)
 
 def b64(img, fmt='PNG', **kw):
     b = io.BytesIO(); img.save(b, fmt, **kw)
@@ -52,7 +55,7 @@ def title(x, y, icon, text, size=18):
     return ibox(x, y, IC[icon]) + f'<text x="{x+42}" y="{y+21}" class="t" style="font-size:{size}px">{esc(text)}</text>'
 
 def save(name, s):
-    open(OUT+name, 'w', encoding='utf-8').write(s)
+    open((OUT if name in FINAL else PARTS)+name, 'w', encoding='utf-8').write(s)
 
 # ================= HEADER =================
 W, H = 1200, 260
@@ -90,7 +93,7 @@ save('header.svg', s)
 
 # ================= SIDEBAR =================
 av = im.crop((70, 233, 214, 377)).resize((288, 288), Image.LANCZOS)
-SW, SH = 300, 985
+SW, SH = 300, 1102
 s = head(SW, SH, f'<clipPath id="av"><circle cx="150" cy="96" r="64"/></clipPath>')
 s += card(SW, SH)
 s += '<circle cx="150" cy="96" r="92" fill="url(#glow)"/><circle cx="150" cy="96" r="72" fill="none" stroke="url(#ring)" stroke-width="3.5"/>'
@@ -109,23 +112,24 @@ def cicon(kind, x, y):
     return f'<g transform="translate({x},{y})" {st}>{g}</g>'
 rows = [('pin','Andhra Pradesh, India'),('mail','kavya4718@gmail.com'),('web','https://iraa.dev'),('git','github.com/kavya-sree-9'),('in','linkedin.com/in/kavya-sree-gavirineni')]
 for i,(k,t) in enumerate(rows):
-    y = 296 + i*31
+    y = 300 + i*36
     s += cicon(k, 38, y-4) + f'<text x="62" y="{y}" class="b" style="font-size:{11.5 if len(t)>30 else 13}px">{esc(t)}</text>'
-s += '<path d="M28 446H272" stroke="#3b1d6e"/>'
-s += ibox(24, 462, IC['user'], 28) + '<text x="62" y="482" class="t" style="font-size:17px">About Me</text>'
+s += '<path d="M28 462H272" stroke="#3b1d6e"/>'
+s += ibox(24, 484, IC['user'], 28) + '<text x="62" y="504" class="t" style="font-size:17px">About Me</text>'
 about = 'A Full Stack Developer passionate about building responsive, user-centric applications, working across frontend, backend and databases, and exploring the intersection of web technologies and AI.'
 for i,l in enumerate(wrap(about, 250, 12.5)):
-    s += f'<text x="26" y="{515+i*20}" class="b" style="font-size:12.5px">{esc(l)}</text>'
-s += '<path d="M28 654H272" stroke="#3b1d6e"/>'
+    s += f'<text x="26" y="{540+i*21}" class="b" style="font-size:12.5px">{esc(l)}</text>'
+s += '<path d="M28 700H272" stroke="#3b1d6e"/>'
 foc = [('code','Full-Stack Development'),('layers','API Design &amp; Integration'),('bars','UI / UX &amp; Responsive Design'),('brief','Database &amp; System Integration'),('ai','AI &amp; GenAI Exploration')]
 for i,(ic,t) in enumerate(foc):
-    y = 684 + i*34
-    s += f'<g transform="translate(40,{y-5})" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform-origin="0 0"><g transform="scale(.85)">{IC[ic].replace("url(#acc)","#c084fc")}</g></g>'
+    y = 742 + i*42
+    s += f'<g transform="translate(40,{y-5})" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="scale(.85)">{IC[ic]}</g></g>'
     s += f'<text x="66" y="{y}" class="b" style="font-size:13px">{t}</text>'
-s += '<rect x="22" y="842" width="256" height="120" rx="16" fill="#160b2e" stroke="#5b2fa6"/>'
-s += '<text x="40" y="893" style="font-size:54px;font-weight:800" fill="url(#acc)">&#8220;</text>'
-s += '<text x="92" y="880" class="b" style="font-size:17px;font-style:italic">Code, create, learn</text><text x="92" y="903" class="b" style="font-size:17px;font-style:italic">and keep building.&#8221;</text>'
-s += '<text x="256" y="940" text-anchor="end" class="b" style="font-size:16px;font-style:italic">&#8212; Iraa</text></svg>'
+q = 950
+s += f'<rect x="22" y="{q}" width="256" height="120" rx="16" fill="#160b2e" stroke="#5b2fa6"/>'
+s += f'<text x="40" y="{q+51}" style="font-size:54px;font-weight:800" fill="url(#acc)">&#8220;</text>'
+s += f'<text x="92" y="{q+38}" class="b" style="font-size:17px;font-style:italic">Code, create, learn</text><text x="92" y="{q+61}" class="b" style="font-size:17px;font-style:italic">and keep building.&#8221;</text>'
+s += f'<text x="256" y="{q+98}" text-anchor="end" class="b" style="font-size:16px;font-style:italic">&#8212; Iraa</text></svg>'
 save('sidebar.svg', s)
 
 # ================= ABOUT (right col, 700 wide) =================
@@ -179,9 +183,9 @@ proj_card('independent.svg', 'Independent Projects', 'layers', [
  ('Currency Converter','Java Application','A Java-based application for currency conversion with real-time exchange rates and a simple, intuitive interface.',['Java','Swing'])])
 
 # ================= AI + JOURNEY =================
-AW, JW, CH = 315, 385, 262
+AW, JW, CH = 306, 386, 262
 s = head(AW, CH) + card(AW, CH) + title(18, 16, 'ai', 'AI & GenAI Interests', 16)
-s += '<g transform="translate(250,12)"><rect width="46" height="40" rx="8" fill="#1a0d38" stroke="#e879f9" stroke-width="1.6"/><text x="23" y="28" text-anchor="middle" class="t" style="font-size:19px" fill="#e879f9">AI</text></g>'
+s += '<g transform="translate(244,12)"><rect width="46" height="40" rx="8" fill="#1a0d38" stroke="#e879f9" stroke-width="1.6"/><text x="23" y="28" text-anchor="middle" class="t" style="font-size:19px" fill="#e879f9">AI</text></g>'
 items = ['Generative AI & Agentic AI','LLMs, SLMs & Foundation Models','RAG (Retrieval Augmented Generation)','Prompt, Context & Harness Engineering','Embeddings, Transformers & Search','Feature Engineering & Data Processing']
 for i,t in enumerate(items):
     y = 94+i*29
@@ -210,13 +214,44 @@ s += '</svg>'; save('journey.svg', s)
 
 # ================= SECTION TITLES =================
 for name, icon, t in [('t-stats','bars','GitHub Statistics'),('t-activity','chart','Contribution Activity')]:
-    s = head(RW, 52) + card(RW, 52, 14) + title(20, 11, icon, t) + '</svg>'
+    s = head(1010, 52) + card(1010, 52, 14) + title(20, 11, icon, t) + '</svg>'
     save(name+'.svg', s)
 
 # ================= CONNECT FOOTER =================
-FW = 1000
+FW = 1010
 s = head(FW, 84) + card(FW, 84, 18) + title(28, 27, 'plane', "Let's Connect", 24).replace('x="70"','x="70"')
 s += '<path d="M640 20V64" stroke="#3b1d6e"/>'
 s += '<text x="820" y="42" text-anchor="middle" class="b" style="font-size:16px;font-style:italic">&#8220;Turning ideas into meaningful</text><text x="820" y="64" text-anchor="middle" class="b" style="font-size:16px;font-style:italic">digital experiences.&#8221; &#8212; Iraa</text></svg>'
 save('connect.svg', s)
 print('ok')
+
+# ================= STATS (sample; the workflow refreshes it with live data) =================
+import re, os, sys
+sys.path.insert(0, 'scripts')
+import gen_stats
+save('stats.svg', gen_stats.render(gen_stats.SAMPLE))
+
+# ================= COMPOSE the whole top section into ONE svg (no HTML tables) =================
+def inner(fn):
+    t = open(PARTS+fn, encoding='utf-8').read()
+    m = re.match(r'<svg[^>]*width="(\d+)" height="(\d+)"[^>]*>', t)
+    return int(m.group(1)), int(m.group(2)), t[m.end():t.rindex('</svg>')]
+def place(fn, x, y, w=None):
+    ow, oh, body = inner(fn)
+    w = w or ow; h = oh*w/ow
+    return h, f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {ow} {oh}">{body}</svg>'
+CW = 1010
+out = []
+hh, g = place('header.svg', 0, 0, CW); out.append(g)
+y0 = hh + 10
+_, g = place('sidebar.svg', 0, y0); out.append(g)
+x, y = 310, y0
+for fn in ['about.svg', 'expertise.svg']:
+    h, g = place(fn, x, y); out.append(g); y += h + 8
+h, g = place('professional.svg', x, y); out.append(g)
+_, g = place('independent.svg', x+355, y); out.append(g); y += h + 8
+h, g = place('ai.svg', x, y); out.append(g)
+_, g = place('journey.svg', x+315, y); out.append(g); y += h
+TH = round(y)
+save('profile.svg', f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{CW}" height="{TH}" viewBox="0 0 {CW} {TH}"><title>Kavya Sree Gavirineni (Iraa) - Full Stack Developer</title>' + ''.join(out) + '</svg>')
+print('composite', CW, TH, 'sidebar bottom', round(y0+1102))
