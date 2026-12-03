@@ -42,11 +42,13 @@
 <tr>
 <td width="50%" valign="top">
 
-<!-- gitstats:config allTimestyle: normal
+<!-- gitstats:config allTime
+    style: normal
     timeframe: all-time
     gitstats:config -->
 
-<!-- gitstats:display allTime --><!-- gitstats:display allTime -->
+<!-- gitstats:display allTime -->
+<!-- gitstats:display -->
 
 </td>
 <td width="50%" valign="top">
