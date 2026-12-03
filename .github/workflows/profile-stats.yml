@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["scripts/gen_stats.py"]
+    paths: ["scripts/gen_stats.py", ".github/workflows/profile-stats.yml"]
 
 permissions:
   contents: write
@@ -19,7 +19,9 @@ jobs:
       - name: Generate stats card
         run: python3 scripts/gen_stats.py assets/stats.svg
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: add a repo secret GH_STATS_TOKEN (classic PAT: repo + read:user) to include private repos/contributions
+          GH_TOKEN: ${{ secrets.GH_STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_INCLUDE_PRIVATE: ${{ secrets.GH_STATS_TOKEN != '' && '1' || '' }}
           GH_USER: kavya-sree-9
           GH_HIDE_LANGS: HTML,CSS,JSON
       - name: Commit if changed
