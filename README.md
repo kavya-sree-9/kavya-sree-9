@@ -6,7 +6,7 @@
 
 <table>
 <tr>
-<td width="30%" valign="top">
+<td width="40%" valign="top">
 
 <img src="./assets/sidebar.svg" alt="Kavya Sree Gavirineni — profile, about and focus areas" width="300" height="auto">
 
