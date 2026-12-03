@@ -47,6 +47,7 @@
     gitstats:config -->
 
 <!-- gitstats:display allTime -->
+<!-- gitstats:display allTime -->
 
 </td>
 <td width="50%" valign="top">
