@@ -8,7 +8,7 @@
 <tr>
 <td width="30%" valign="top">
 
-<img src="./assets/sidebar.svg" alt="Kavya Sree Gavirineni — profile, about and focus areas" width="100%">
+<img src="./assets/sidebar.svg" alt="Kavya Sree Gavirineni — profile, about and focus areas" width="300" height="auto">
 
 <div align="center">
 
@@ -40,12 +40,22 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="https://github-readme-stats.vercel.app/api?username=kavya-sree-9&show_icons=true&include_all_commits=true&hide_border=false&border_color=4c2a85&border_radius=16&bg_color=0f0820&title_color=e879f9&text_color=e9d5ff&icon_color=a855f7" alt="GitHub stats" width="100%"></td>
-<td width="50%" valign="top"><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=kavya-sree-9&layout=compact&hide_border=false&border_color=4c2a85&border_radius=16&bg_color=0f0820&title_color=e879f9&text_color=e9d5ff" alt="Most used languages" width="100%"></td>
-</tr>
-</table>
+<td width="50%" valign="top">
+
+<!-- gitstats:config allTime style: normal
+    timeframe: all-time
+    gitstats:config -->
+
+<!-- gitstats:display allTime -->
+
+</td>
+<td width="50%" valign="top">
 
 <img src="https://streak-stats.demolab.com?user=kavya-sree-9&border_radius=16&background=0f0820&stroke=4c2a85&ring=a855f7&fire=e879f9&currStreakLabel=e879f9&sideLabels=e9d5ff&dates=a78bfa&currStreakNum=ffffff&sideNums=ffffff&hide_border=false&border=4c2a85" alt="GitHub contribution streak" width="100%">
+
+</td>
+</tr>
+</table>
 
 <img src="./assets/t-activity.svg" alt="Contribution activity" width="100%">
 
