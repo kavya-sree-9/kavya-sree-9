@@ -14,25 +14,57 @@ def top_languages(langs, n=6):
     tot = sum(v[0] for v in kept.values()) or 1
     return sorted(((k, v[0]/tot*100, v[1]) for k, v in kept.items()), key=lambda x: -x[1])[:n]
 
-def fetch():
-    q = """query($u:String!){user(login:$u){followers{totalCount}
-      contributionsCollection{totalCommitContributions totalPullRequestContributions totalIssueContributions contributionCalendar{totalContributions}}
-      repositories(ownerAffiliations:OWNER,isFork:false,first:100,privacy:PUBLIC){totalCount nodes{stargazerCount languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}"""
-    req = urllib.request.Request('https://api.github.com/graphql', json.dumps({'query': q, 'variables': {'u': USER}}).encode(),
-        {'Authorization': 'bearer ' + os.environ['GH_TOKEN'], 'Content-Type': 'application/json', 'User-Agent': 'profile-stats'})
-    u = json.load(urllib.request.urlopen(req))['data']['user']
-    cc = u['contributionsCollection']; repos = u['repositories']['nodes']
-    langs = {}
-    for r in repos:
-        for e in r['languages']['edges']:
-            n = e['node']; d = langs.setdefault(n['name'], [0, n['color'] or '#a855f7']); d[0] += e['size']
-    top = top_languages(langs)
-    return dict(contrib=cc['contributionCalendar']['totalContributions'], commits=cc['totalCommitContributions'],
-                prs=cc['totalPullRequestContributions'], issues=cc['totalIssueContributions'],
-                repos=u['repositories']['totalCount'], stars=sum(r['stargazerCount'] for r in repos),
-                followers=u['followers']['totalCount'], langs=top)
+TOKEN = os.environ.get('GH_TOKEN', '')
+PRIVATE = os.environ.get('GH_INCLUDE_PRIVATE', '') == '1'   # only works with a personal access token
 
-SAMPLE = dict(contrib=0, commits=0, prs=0, issues=0, repos=0, stars=0, followers=0,
+def call(url, data=None):
+    h = {'User-Agent': 'profile-stats', 'Accept': 'application/vnd.github+json'}
+    if TOKEN: h['Authorization'] = 'bearer ' + TOKEN
+    if data is not None: h['Content-Type'] = 'application/json'
+    return json.load(urllib.request.urlopen(urllib.request.Request(url, data, h), timeout=30))
+
+def gql(q, **v):
+    r = call('https://api.github.com/graphql', json.dumps({'query': q, 'variables': v}).encode())
+    if r.get('errors') or not r.get('data'):
+        raise RuntimeError('GraphQL error: ' + json.dumps(r.get('errors'))[:400])
+    return r['data']
+
+def fetch():
+    # --- 1) contributions (last 12 months) ---
+    try:
+        cc = gql("""query($u:String!){user(login:$u){followers{totalCount}
+          contributionsCollection{totalCommitContributions totalPullRequestContributions totalIssueContributions restrictedContributionsCount contributionCalendar{totalContributions}}}}""", u=USER)['user']
+        c = cc['contributionsCollection']
+        contrib = c['contributionCalendar']['totalContributions']; commits = c['totalCommitContributions']
+        prs = c['totalPullRequestContributions']; issues = c['totalIssueContributions']
+    except Exception as e:
+        print('WARN contributions failed:', e); contrib = commits = prs = issues = 0
+    # --- 2) repositories, stars, languages (REST, paged) ---
+    repos, page = [], 1
+    while True:
+        url = (f'https://api.github.com/user/repos?per_page=100&page={page}&affiliation=owner&visibility=all' if PRIVATE
+               else f'https://api.github.com/users/{USER}/repos?per_page=100&page={page}&type=owner')
+        chunk = call(url)
+        repos += [r for r in chunk if not r['fork'] and r['owner']['login'].lower() == USER.lower()]
+        if len(chunk) < 100: break
+        page += 1
+    langs, stars = {}, 0
+    for r in repos:
+        stars += r['stargazers_count']
+        try:
+            for name, size in call(r['languages_url']).items():
+                d = langs.setdefault(name, [0, COLORS.get(name, '#a855f7')]); d[0] += size
+        except Exception as e:
+            print('WARN languages failed for', r['name'], e)
+    print(f'repos={len(repos)} stars={stars} contrib={contrib} commits={commits} langs={len(langs)}')
+    if not repos and not contrib:
+        raise SystemExit('No data returned - check token/permissions (see SETUP.md). Not overwriting stats.svg.')
+    return dict(contrib=contrib, commits=commits, prs=prs, issues=issues, repos=len(repos), stars=stars, langs=top_languages(langs))
+
+COLORS = {'JavaScript': '#f1e05a', 'TypeScript': '#3178c6', 'C#': '#178600', 'Java': '#b07219', 'Python': '#3572A5', 'HTML': '#e34c26', 'CSS': '#7c5fd0',
+          'SQL': '#e38c00', 'PLpgSQL': '#336790', 'Shell': '#89e051', 'C': '#555555', 'C++': '#f34b7d', 'PHP': '#4F5D95', 'Kotlin': '#A97BFF', 'Dart': '#00B4AB', 'SCSS': '#c6538c'}
+
+SAMPLE = dict(contrib=0, commits=0, prs=0, issues=0, repos=0, stars=0, 
               langs=[('JavaScript', 46, '#f1e05a'), ('TypeScript', 26, '#3178c6'), ('C#', 14, '#178600'), ('Java', 8, '#b07219'), ('Python', 6, '#3572A5')])
 
 def render(d):
@@ -44,7 +76,7 @@ def render(d):
 <rect x=".75" y=".75" width="498.5" height="{H-1.5}" rx="18" fill="url(#card)" stroke="#4c2a85" stroke-width="1.5"/>
 <rect x="510.75" y=".75" width="498.5" height="{H-1.5}" rx="18" fill="url(#card)" stroke="#4c2a85" stroke-width="1.5"/>
 <text x="26" y="40" class="t" style="font-size:18px">GitHub Stats</text>"""
-    rows = [('Total Contributions (last year)', d['contrib']), ('Commits', d['commits']), ('Pull Requests', d['prs']), ('Issues', d['issues']), ('Public Repos', d['repos']), ('Stars Earned', d['stars'])]
+    rows = [('Total Contributions (last year)', d['contrib']), ('Commits', d['commits']), ('Pull Requests', d['prs']), ('Issues', d['issues']), ('Repositories', d['repos']), ('Stars Earned', d['stars'])]
     for i, (k, v) in enumerate(rows):
         y = 82 + i*30
         s += f'<circle cx="32" cy="{y-4}" r="4" fill="url(#acc)"/><text x="48" y="{y}" class="b" style="font-size:14px">{esc(k)}</text><text x="472" y="{y}" text-anchor="end" class="t" style="font-size:15px">{v}</text>'
