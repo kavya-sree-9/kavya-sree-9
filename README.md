@@ -8,7 +8,7 @@
 <tr>
 <td width="40%" valign="top">
 
-<img src="./assets/sidebar.svg" alt="Kavya Sree Gavirineni — profile, about and focus areas" width="300" height="auto">
+<img src="./assets/sidebar.svg" alt="Kavya Sree Gavirineni — profile, about and focus areas" width="300" height="985">
 
 <div align="center">
 
@@ -42,7 +42,7 @@
 <tr>
 <td width="50%" valign="top">
 
-<!-- gitstats:config allTime style: normal
+<!-- gitstats:config allTimestyle: normal
     timeframe: all-time
     gitstats:config -->
 
