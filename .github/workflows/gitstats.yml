@@ -1,0 +1,26 @@
+name: GitStats
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "profile/*.svg"
+concurrency:
+  group: gitstats-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  languages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Generate language stats
+        uses: One-Simon/GitStats@main
+        with:
+          token: ${{ secrets.GITSTATS_TOKEN }}
+          username: kavya-sree-9
