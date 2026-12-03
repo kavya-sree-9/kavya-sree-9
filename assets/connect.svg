@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="84" viewBox="0 0 1000 84">
+<defs>
+<linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#120a25"/><stop offset="1" stop-color="#0c0719"/></linearGradient>
+<linearGradient id="acc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient>
+<linearGradient id="txt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e8ff"/><stop offset="1" stop-color="#d8b4fe"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset=".5" stop-color="#e879f9"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#a855f7" stop-opacity=".35"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+
+</defs>
+<style>text{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif} .t{fill:#f5ebff;font-weight:700} .b{fill:#e9d5ff} .m{fill:#b9a0e8}</style>
+<rect x=".75" y=".75" width="998.5" height="82.5" rx="18" fill="url(#card)" stroke="#4c2a85" stroke-opacity=".85" stroke-width="1.5"/><g transform="translate(28,27)"><rect width="30" height="30" rx="9" fill="#2a1250" stroke="#8b5cf6" stroke-opacity=".7"/><g transform="translate(15.0,15.0)" fill="none" stroke="url(#acc)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 -8l-16 7 6 3 2 6zM8 -8l-12 10"/></g></g><text x="70" y="48" class="t" style="font-size:24px">Let's Connect</text><path d="M640 20V64" stroke="#3b1d6e"/><text x="820" y="42" text-anchor="middle" class="b" style="font-size:16px;font-style:italic">&#8220;Turning ideas into meaningful</text><text x="820" y="64" text-anchor="middle" class="b" style="font-size:16px;font-style:italic">digital experiences.&#8221; &#8212; Iraa</text></svg>
